@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFT Avatar URL Extractor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;700;900&display=swap');
+
+:root {
+–bg: #0a0a0f;
+–surface: #12121a;
+–border: #1e1e2e;
+–orange: #ff6b00;
+–green: #00ff9f;
+–purple: #8b00ff;
+–text: #c8c8d8;
+–dim: #555570;
+}
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Share Tech Mono’, monospace;
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+
+.wrap {
+width: 100%;
+max-width: 560px;
+}
+
+.header { margin-bottom: 28px; }
+
+.header h1 {
+font-family: ‘Barlow Condensed’, sans-serif;
+font-weight: 900;
+font-size: 2rem;
+letter-spacing: 0.05em;
+text-transform: uppercase;
+color: #fff;
+line-height: 1;
+}
+
+.header h1 span { color: var(–orange); }
+
+.header p {
+font-size: 0.75rem;
+color: var(–dim);
+margin-top: 6px;
+letter-spacing: 0.04em;
+}
+
+.card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 6px;
+padding: 24px;
+}
+
+label {
+display: block;
+font-size: 0.65rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(–orange);
+margin-bottom: 8px;
+}
+
+.input-row {
+display: flex;
+gap: 8px;
+margin-bottom: 20px;
+}
+
+input[type=“text”] {
+flex: 1;
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 4px;
+color: #fff;
+font-family: ‘Share Tech Mono’, monospace;
+font-size: 0.8rem;
+padding: 10px 12px;
+outline: none;
+transition: border-color 0.2s;
+}
+
+input[type=“text”]:focus { border-color: var(–orange); }
+input[type=“text”]::placeholder { color: var(–dim); }
+
+button {
+background: var(–orange);
+border: none;
+border-radius: 4px;
+color: #000;
+cursor: pointer;
+font-family: ‘Barlow Condensed’, sans-serif;
+font-weight: 700;
+font-size: 0.9rem;
+letter-spacing: 0.06em;
+padding: 10px 18px;
+text-transform: uppercase;
+transition: background 0.15s, transform 0.1s;
+white-space: nowrap;
+}
+
+button:hover { background: #ff8c33; }
+button:active { transform: scale(0.97); }
+
+.divider { border: none; border-top: 1px solid var(–border); margin: 20px 0; }
+
+.result { display: none; }
+.result.visible { display: block; }
+
+.preview-box {
+display: flex;
+gap: 16px;
+align-items: flex-start;
+margin-bottom: 20px;
+}
+
+.avatar-frame {
+width: 90px;
+height: 90px;
+border-radius: 50%;
+overflow: hidden;
+border: 2px solid var(–orange);
+flex-shrink: 0;
+background: var(–bg);
+}
+
+.avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.avatar-square {
+width: 90px;
+height: 90px;
+border-radius: 6px;
+overflow: hidden;
+border: 2px solid var(–border);
+flex-shrink: 0;
+background: var(–bg);
+}
+
+.avatar-square img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.meta { flex: 1; min-width: 0; }
+
+.nft-name {
+font-family: ‘Barlow Condensed’, sans-serif;
+font-weight: 700;
+font-size: 1.1rem;
+color: #fff;
+margin-bottom: 4px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.nft-chain {
+font-size: 0.65rem;
+color: var(–green);
+letter-spacing: 0.1em;
+text-transform: uppercase;
+margin-bottom: 8px;
+}
+
+.preview-labels {
+display: flex;
+gap: 8px;
+font-size: 0.6rem;
+color: var(–dim);
+letter-spacing: 0.08em;
+text-transform: uppercase;
+margin-bottom: 4px;
+}
+
+.url-block { margin-bottom: 12px; }
+
+.url-label {
+font-size: 0.6rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–dim);
+margin-bottom: 4px;
+}
+
+.url-copy-row { display: flex; gap: 6px; align-items: stretch; }
+
+.url-display {
+flex: 1;
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 4px;
+padding: 8px 10px;
+font-size: 0.65rem;
+color: var(–green);
+word-break: break-all;
+line-height: 1.4;
+min-height: 38px;
+}
+
+.copy-btn {
+background: transparent;
+border: 1px solid var(–orange);
+border-radius: 4px;
+color: var(–orange);
+cursor: pointer;
+font-family: ‘Barlow Condensed’, sans-serif;
+font-weight: 700;
+font-size: 0.75rem;
+padding: 6px 12px;
+text-transform: uppercase;
+transition: background 0.15s, color 0.15s;
+flex-shrink: 0;
+}
+
+.copy-btn:hover { background: var(–orange); color: #000; }
+.copy-btn.copied { background: var(–green); border-color: var(–green); color: #000; }
+
+.error-msg {
+display: none;
+background: rgba(255,60,60,0.08);
+border: 1px solid rgba(255,60,60,0.3);
+border-radius: 4px;
+color: #ff6060;
+font-size: 0.75rem;
+padding: 10px 14px;
+margin-top: 12px;
+}
+
+.error-msg.visible { display: block; }
+
+.tip {
+font-size: 0.65rem;
+color: var(–dim);
+margin-top: 16px;
+line-height: 1.6;
+letter-spacing: 0.02em;
+}
+
+.tip span { color: var(–orange); }
+
+.spinner {
+display: none;
+width: 18px;
+height: 18px;
+border: 2px solid #333;
+border-top-color: var(–orange);
+border-radius: 50%;
+animation: spin 0.6s linear infinite;
+margin: 0 auto;
+}
+
+.spinner.visible { display: inline-block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-row {
+display: flex;
+align-items: center;
+gap: 10px;
+color: var(–dim);
+font-size: 0.75rem;
+}
+</style>
+
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <h1>NFT <span>Avatar</span> URL</h1>
+    <p>Paste an OpenSea item URL → get a direct image link for profile pics</p>
+  </div>
+
+  <div class="card">
+    <label>OpenSea Item URL</label>
+    <div class="input-row">
+      <input type="text" id="urlInput" placeholder="https://opensea.io/item/base/0x.../46" />
+      <button onclick="extract()">Extract</button>
+    </div>
+
+```
+<div class="loading-row" id="loadingRow" style="display:none;">
+  <div class="spinner visible"></div>
+  <span>fetching metadata...</span>
+</div>
+
+<div class="error-msg" id="errorMsg"></div>
+
+<div class="result" id="result">
+  <hr class="divider">
+
+  <div class="preview-box">
+    <div>
+      <div class="preview-labels"><span>circle</span></div>
+      <div class="avatar-frame">
+        <img id="previewImg" src="" alt="NFT preview" />
+      </div>
+    </div>
+    <div>
+      <div class="preview-labels"><span>square</span></div>
+      <div class="avatar-square">
+        <img id="previewImg2" src="" alt="NFT preview" />
+      </div>
+    </div>
+    <div class="meta">
+      <div class="nft-name" id="nftName">—</div>
+      <div class="nft-chain" id="nftChain">—</div>
+    </div>
+  </div>
+
+  <div class="url-block">
+    <div class="url-label">Direct image URL (paste into Avatar field)</div>
+    <div class="url-copy-row">
+      <div class="url-display" id="directUrl"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyUrl()">Copy</button>
+    </div>
+  </div>
+
+  <div class="tip">
+    If the image doesn't appear after pasting, the CDN may block hotlinking.
+    In that case: open the URL above → long-press → Save image → upload to
+    <span>imgbb.com</span> or <span>catbox.moe</span> → use that URL instead.
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+  const PROXY = 'https://api.allorigins.win/get?url=';
+
+  async function extract() {
+    const raw = document.getElementById('urlInput').value.trim();
+    const result = document.getElementById('result');
+    const error = document.getElementById('errorMsg');
+    const loading = document.getElementById('loadingRow');
+
+    result.classList.remove('visible');
+    error.classList.remove('visible');
+
+    if (!raw) { showError('Paste an OpenSea URL first.'); return; }
+
+    const match = raw.match(/opensea\.io\/item\/([^/]+)\/([^/]+)\/([^/?#]+)/);
+    if (!match) {
+      showError('Not a valid OpenSea item URL. Expected: opensea.io/item/{chain}/{contract}/{tokenId}');
+      return;
+    }
+
+    const [, chain, contract, tokenId] = match;
+    loading.style.display = 'flex';
+
+    try {
+      let imageUrl = null;
+      let name = null;
+
+      // Attempt 1: OpenSea API v2
+      try {
+        const apiChain = chainSlug(chain);
+        const apiUrl = `https://api.opensea.io/api/v2/chain/${apiChain}/contract/${contract}/nfts/${tokenId}`;
+        const resp = await fetch(apiUrl, { headers: { 'Accept': 'application/json' } });
+        if (resp.ok) {
+          const data = await resp.json();
+          imageUrl = data?.nft?.image_url || data?.nft?.display_image_url || null;
+          name = data?.nft?.name || null;
+        }
+      } catch(e) {}
+
+      // Attempt 2: scrape via allorigins proxy
+      if (!imageUrl) {
+        const proxyUrl = PROXY + encodeURIComponent(raw);
+        const resp = await fetch(proxyUrl);
+        const json = await resp.json();
+        const html = json.contents;
+
+        const ogMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                     || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+        if (ogMatch) imageUrl = ogMatch[1];
+
+        const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+        if (titleMatch) name = titleMatch[1].split(' - ')[0].trim();
+
+        if (!imageUrl) {
+          const imgMatch = html.match(/https:\/\/i\d*\.seadn\.io[^"'\s]+\.(?:jpeg|jpg|png|gif|webp)/i);
+          if (imgMatch) imageUrl = imgMatch[0].split('?')[0];
+        }
+      }
+
+      loading.style.display = 'none';
+
+      if (!imageUrl) {
+        showError('Could not extract image. Try opening the OpenSea page, long-pressing the image, and saving it manually.');
+        return;
+      }
+
+      const cleanUrl = imageUrl.split('?')[0];
+
+      document.getElementById('nftName').textContent = name || `Token #${tokenId}`;
+      document.getElementById('nftChain').textContent = `${chain.toUpperCase()} · ${contract.slice(0,6)}...${contract.slice(-4)} · #${tokenId}`;
+      document.getElementById('previewImg').src = cleanUrl;
+      document.getElementById('previewImg2').src = cleanUrl;
+      document.getElementById('directUrl').textContent = cleanUrl;
+
+      result.classList.add('visible');
+
+    } catch(e) {
+      loading.style.display = 'none';
+      showError('Network error — try again or paste the URL manually from the OpenSea image source.');
+    }
+  }
+
+  function chainSlug(chain) {
+    const map = { base: 'base', ethereum: 'ethereum', eth: 'ethereum', polygon: 'matic', matic: 'matic' };
+    return map[chain.toLowerCase()] || chain.toLowerCase();
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function copyUrl() {
+    const url = document.getElementById('directUrl').textContent;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') extract();
+  });
+</script>
+
+</body>
+</html>
